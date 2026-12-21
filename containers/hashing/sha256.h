@@ -55,14 +55,16 @@ struct Sha256Digest {
     return os.str();
   }
 
-  /** Lee 64 dígitos hexadecimales en orden natural; si no son válidos, el stream queda en fallo y @p d no cambia. */
+  /** Lee 64 dígitos hexadecimales en orden natural; si no son válidos, el
+   * stream queda en fallo y @p d no cambia. */
   friend std::istream &operator>>(std::istream &is, Sha256Digest &d) {
     Sha256Digest read;
     is >> std::ws;
     for (auto &byte : read.bytes) {
       Char digits[HexPerByte];
       HexValue value = 0;
-      if (!is.read(digits, HexPerByte)) return is;
+      if (!is.read(digits, HexPerByte))
+        return is;
       auto end = digits + HexPerByte;
       auto result = std::from_chars(digits, end, value, HexBase);
       if (result.ec != std::errc{} || result.ptr != end) {

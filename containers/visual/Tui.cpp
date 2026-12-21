@@ -4,6 +4,7 @@
 #include "../../types.h"
 
 #include <algorithm>
+#include <chrono>
 #include <cmath>
 #include <csignal>
 #include <cstdlib>
@@ -179,8 +180,8 @@ public:
         tcgetattr(STDIN_FILENO, &m_orig);
         termios raw = m_orig;
         raw.c_lflag &= ~static_cast<tcflag_t>(ICANON | ECHO | ISIG);
-        raw.c_cc[VMIN] = 1;
-        raw.c_cc[VTIME] = 0;
+        raw.c_cc[VMIN] = 0;
+        raw.c_cc[VTIME] = 2;
         tcsetattr(STDIN_FILENO, TCSAFLUSH, &raw);
         struct sigaction sa {};
         sa.sa_handler = on_winch; // sin SA_RESTART: read() se interrumpe y se redibuja con el nuevo tamaño
@@ -675,6 +676,8 @@ public:
                 m_entries.emplace_back(id, box);
                 return {"insert id=" + std::to_string(id) + " [" + to_str(box) + "]"};
             }
+            m_window = box;
+            m_window_until = std::chrono::steady_clock::now() + std::chrono::seconds(5);
             std::string found;
             Count n = m_tree.search(box, [&](const RBox&, Ref ref) {
                 if (!found.empty()) found += ", ";
@@ -732,6 +735,8 @@ private:
     void draw_boxes(Screen& s, Rect m) const {
         if (m.w < 4 || m.h < 3) return;
         RBox b = m_tree.bounds();
+        const Bool window = std::chrono::steady_clock::now() < m_window_until;
+        if (window) b = b.united(m_window);
         Real dx = b.maxx - b.minx, dy = b.maxy - b.miny;
         Real k = std::min(dx > 0 ? (m.w - 1) / (2 * dx) : 1e9, dy > 0 ? (m.h - 1) / dy : 1e9);
         if (k >= 1e9) k = 1;
@@ -763,10 +768,27 @@ private:
             if (y1 - y0 >= 2 && x1 - x0 > width_of(label)) put_clipped(s, m, x0 + 1, y0 + 1, label, st);
             else put_clipped(s, m, x1 + 1, y0, label, st);
         }
+        if (window) {
+            Int x0 = col(m_window.minx), x1 = col(m_window.maxx), y0 = row(m_window.maxy), y1 = row(m_window.miny);
+            for (Int x = x0; x <= x1; ++x) {
+                put_clipped(s, m, x, y0, "═", color::accent);
+                put_clipped(s, m, x, y1, "═", color::accent);
+            }
+            for (Int y = y0; y <= y1; ++y) {
+                put_clipped(s, m, x0, y, "║", color::accent);
+                put_clipped(s, m, x1, y, "║", color::accent);
+            }
+            put_clipped(s, m, x0, y0, "╔", color::accent);
+            put_clipped(s, m, x1, y0, "╗", color::accent);
+            put_clipped(s, m, x0, y1, "╚", color::accent);
+            put_clipped(s, m, x1, y1, "╝", color::accent);
+        }
     }
 
     RTreeOf<Real, 4> m_tree;
     std::vector<std::pair<Ref, RBox>> m_entries;
+    RBox m_window{};
+    std::chrono::steady_clock::time_point m_window_until{};
 };
 
 class GraphTab final : public ContainerTab {

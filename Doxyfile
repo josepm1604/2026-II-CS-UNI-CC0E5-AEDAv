@@ -1,0 +1,29 @@
+PROJECT_NAME           = "Estructuras de Datos"
+PROJECT_BRIEF          = "CC0E5 Análisis y Diseño de Algoritmos Avanzados, UNI 2026-II"
+OUTPUT_DIRECTORY       = build/doxygen
+OUTPUT_LANGUAGE        = Spanish
+
+INPUT                  = docs/mainpage.md types.h Demos.h Demos.cpp demos main.cpp containers
+RECURSIVE              = YES
+USE_MDFILE_AS_MAINPAGE = docs/mainpage.md
+FULL_PATH_NAMES        = NO
+
+JAVADOC_AUTOBRIEF      = YES
+EXTRACT_ALL            = YES
+EXTRACT_STATIC         = YES
+SORT_MEMBER_DOCS       = NO
+SORT_BRIEF_DOCS        = NO
+SOURCE_BROWSER         = YES
+
+GENERATE_LATEX         = NO
+GENERATE_TREEVIEW      = YES
+
+HAVE_DOT               = YES
+DOT_IMAGE_FORMAT       = svg
+INTERACTIVE_SVG        = YES
+TEMPLATE_RELATIONS     = YES
+COLLABORATION_GRAPH    = NO
+INCLUDE_GRAPH          = NO
+INCLUDED_BY_GRAPH      = NO
+
+QUIET                  = YES
